@@ -1,0 +1,645 @@
+{
+  "project_metadata": {
+    "project_name": "laininet-connect",
+    "project_category": "SaaS",
+    "description": "A comprehensive client payment tracking application for LAININET internet service provider, featuring spreadsheet-style payment tracking for 500+ clients over 2-year periods with automated reminders and bulk payment management.",
+    "core_purpose": "Streamline client payment tracking and management for internet service providers with automated reminders and bulk operations.",
+    "target_audience": "ISPs",
+    "key_features": [
+      "Spreadsheet-style payment tracking",
+      "Automated payment reminders via email/SMS",
+      "Bulk payment entry and management",
+      "Inventory tracking for stock management",
+      "Multi-channel sharing (Email/WhatsApp)",
+      "Password-protected access with role-based editing",
+      "2-year payment history with monthly totals",
+      "Yet-to-pay client grouping by due dates"
+    ]
+  },
+  "frontend": {
+    "pages": [
+      {
+        "page_name": "Login",
+        "route": "/login",
+        "show_in_nav": false,
+        "nav_order": 0,
+        "purpose": "Secure password-protected access to the application",
+        "sections": [
+          "Login form with password field",
+          "LAININET CONNECT branding",
+          "Access instructions"
+        ],
+        "content_notes": "Simple login page with centered form. Password field with masked input. Submit button. Error handling for incorrect password. Redirect to ClientRecord on successful login with password 'Laininet@003'. Clean, professional styling with company branding.",
+        "data_needs": [
+          "POST /api/auth/login"
+        ],
+        "is_protected": false
+      },
+      {
+        "page_name": "ClientRecord",
+        "route": "/",
+        "show_in_nav": true,
+        "nav_order": 1,
+        "purpose": "Main spreadsheet interface for tracking client payments over 2-year period",
+        "sections": [
+          "Sticky header with LAININET CONNECT title and navigation tabs",
+          "Client data table with scrollable content",
+          "Add Client form modal",
+          "Monthly totals row showing revenue in Ksh",
+          "Payment status indicators (X for unpaid)",
+          "Editable client information fields"
+        ],
+        "content_notes": "Primary interface displaying 500+ clients in spreadsheet format. Clients sorted by last payment date. Columns: Full Name, Phone Number, MBPS (dropdown: 5,10,18,30,40,100), followed by 24 month columns. Monthly pricing: 5mbps=1500Ksh, 10mbps=2000Ksh, 18mbps=2500Ksh, 30mbps=3000Ksh, 40mbps=4000Ksh, 100mbps=13500Ksh. Mark 'X' for unpaid months. Click client name to auto-update current month payment. Sticky headers for navigation and column names during scroll. Export to Excel functionality.",
+        "data_needs": [
+          "GET /api/clients",
+          "GET /api/payments",
+          "POST /api/payments",
+          "PUT /api/clients",
+          "POST /api/clients",
+          "GET /api/export/clients"
+        ],
+        "is_protected": true
+      },
+      {
+        "page_name": "YetToPay",
+        "route": "/yet-to-pay",
+        "show_in_nav": true,
+        "nav_order": 2,
+        "purpose": "Display clients due for payment grouped by expected payment date intervals",
+        "sections": [
+          "Sticky header with navigation",
+          "Payment date groupings (1-5, 6-10, 11-15, 16-20, 21-25, 26-30/31)",
+          "Client selection checkboxes",
+          "Group selection controls",
+          "Share controls for Email/WhatsApp",
+          "Email input field for bulk selections"
+        ],
+        "content_notes": "Shows clients who haven't paid by their expected date (same as last month). Grouped in 5-day intervals with automatic adjustment for month lengths (30/31 days). Each group shows client name, phone, MBPS, and expected date. Select individual clients or entire groups. Share via Email/WhatsApp in table format. Email field appears when 30+ clients selected. Mark as paid functionality updates Client Record automatically. Send automated reminders 3 days before due date from johnkamau480236@gmail.com. Bulk SMS from 0114199337.",
+        "data_needs": [
+          "GET /api/clients/yet-to-pay",
+          "POST /api/payments/bulk",
+          "POST /api/reminders/email",
+          "POST /api/reminders/sms",
+          "GET /api/clients"
+        ],
+        "is_protected": true
+      },
+      {
+        "page_name": "Paid",
+        "route": "/paid",
+        "show_in_nav": true,
+        "nav_order": 3,
+        "purpose": "Bulk payment entry interface for quick payment recording",
+        "sections": [
+          "Sticky header with navigation",
+          "Client name input with autocomplete",
+          "Date selector for payment date",
+          "Selected clients list",
+          "Bulk payment confirmation"
+        ],
+        "content_notes": "Interface for entering multiple payments at once. Text input with smart autocomplete - 'john' matches only 'john', 'john mbogo' matches only 'john mbogo'. Select payment date from date picker. Shows list of selected clients before confirmation. Updates Client Record page automatically after submission. Clean, efficient design for high-volume payment processing.",
+        "data_needs": [
+          "GET /api/clients/autocomplete",
+          "POST /api/payments/bulk",
+          "GET /api/clients"
+        ],
+        "is_protected": true
+      },
+      {
+        "page_name": "LaininetStock",
+        "route": "/stock",
+        "show_in_nav": true,
+        "nav_order": 4,
+        "purpose": "Inventory tracking and management for LAININET stock items",
+        "sections": [
+          "Sticky header with navigation",
+          "Stock table with date, items, quantity, price, totals",
+          "Monthly data grouping",
+          "Grand total row",
+          "Share as image functionality",
+          "Add stock item form"
+        ],
+        "content_notes": "Spreadsheet-style inventory tracking. Columns: Selectable Date, Items, Quantity, Price, Totals (auto-calculated). Monthly grouping with expandable sections. Grand total row at bottom summing all individual totals. Share entire table as image via email. Add new stock items with form. Professional business application appearance matching overall theme.",
+        "data_needs": [
+          "GET /api/stock",
+          "POST /api/stock",
+          "PUT /api/stock",
+          "DELETE /api/stock"
+        ],
+        "is_protected": true
+      }
+    ],
+    "navigation": {
+      "type": "header",
+      "position": "sticky",
+      "style": "horizontal",
+      "has_logo": true,
+      "has_search": false,
+      "extra_items": []
+    },
+    "theme": {
+      "design_dna": "LINEAR_MODERN",
+      "color_scheme": "light",
+      "primary_color": "#1040C0",
+      "secondary_color": "#5E6AD2",
+      "accent_color": "#00FFFF",
+      "font_family": "JetBrains Mono",
+      "font_type": "mono",
+      "border_radius": "md",
+      "shadow_style": "medium",
+      "animation_style": "minimal",
+      "interaction_style": "subtle"
+    },
+    "components": [
+      {
+        "component_name": "StickyHeader",
+        "type": "shared",
+        "used_on": [
+          "ClientRecord",
+          "YetToPay",
+          "Paid",
+          "LaininetStock"
+        ],
+        "purpose": "Fixed header showing LAININET CONNECT branding and navigation tabs",
+        "props": [
+          "currentPage",
+          "onNavigate"
+        ]
+      },
+      {
+        "component_name": "ClientTable",
+        "type": "page-specific",
+        "used_on": [
+          "ClientRecord"
+        ],
+        "purpose": "Spreadsheet-style table for client payment tracking",
+        "props": [
+          "clients",
+          "payments",
+          "onPaymentUpdate",
+          "onClientUpdate"
+        ]
+      },
+      {
+        "component_name": "AddClientForm",
+        "type": "page-specific",
+        "used_on": [
+          "ClientRecord"
+        ],
+        "purpose": "Modal form for adding new clients",
+        "props": [
+          "isOpen",
+          "onClose",
+          "onSubmit"
+        ]
+      },
+      {
+        "component_name": "PaymentGroup",
+        "type": "page-specific",
+        "used_on": [
+          "YetToPay"
+        ],
+        "purpose": "Display clients grouped by payment due date intervals",
+        "props": [
+          "groupData",
+          "onClientSelect",
+          "onGroupSelect"
+        ]
+      },
+      {
+        "component_name": "BulkPaymentInput",
+        "type": "page-specific",
+        "used_on": [
+          "Paid"
+        ],
+        "purpose": "Autocomplete input for selecting multiple clients",
+        "props": [
+          "onClientsSelected",
+          "clients"
+        ]
+      },
+      {
+        "component_name": "StockTable",
+        "type": "page-specific",
+        "used_on": [
+          "LaininetStock"
+        ],
+        "purpose": "Inventory tracking table with calculations",
+        "props": [
+          "stockItems",
+          "onItemUpdate",
+          "onItemAdd"
+        ]
+      }
+    ],
+    "layout": {
+      "has_header": true,
+      "has_footer": false,
+      "has_sidebar": false,
+      "max_width": "full",
+      "spacing": "compact",
+      "footer_links": []
+    }
+  },
+  "backend": {
+    "requires_backend": true,
+    "apis": [
+      {
+        "endpoint": "/api/auth/login",
+        "method": "POST",
+        "purpose": "Authenticate user with password",
+        "request_body": {
+          "password": "string"
+        },
+        "response": {
+          "success": "boolean",
+          "token": "string"
+        },
+        "auth": false,
+        "used_by": [
+          "Login"
+        ]
+      },
+      {
+        "endpoint": "/api/clients",
+        "method": "GET",
+        "purpose": "Retrieve all clients with payment data",
+        "request_body": {},
+        "response": {
+          "clients": "array",
+          "total": "number"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord",
+          "YetToPay",
+          "Paid"
+        ]
+      },
+      {
+        "endpoint": "/api/clients",
+        "method": "POST",
+        "purpose": "Add new client",
+        "request_body": {
+          "fullName": "string",
+          "mbps": "number",
+          "phoneNumber": "string"
+        },
+        "response": {
+          "client": "object",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord"
+        ]
+      },
+      {
+        "endpoint": "/api/clients/:id",
+        "method": "PUT",
+        "purpose": "Update client information",
+        "request_body": {
+          "fullName": "string",
+          "mbps": "number",
+          "phoneNumber": "string"
+        },
+        "response": {
+          "client": "object",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord"
+        ]
+      },
+      {
+        "endpoint": "/api/clients/autocomplete",
+        "method": "GET",
+        "purpose": "Get clients for autocomplete",
+        "request_body": {},
+        "response": {
+          "clients": "array"
+        },
+        "auth": true,
+        "used_by": [
+          "Paid"
+        ]
+      },
+      {
+        "endpoint": "/api/clients/yet-to-pay",
+        "method": "GET",
+        "purpose": "Get clients grouped by due date intervals",
+        "request_body": {},
+        "response": {
+          "groups": "array"
+        },
+        "auth": true,
+        "used_by": [
+          "YetToPay"
+        ]
+      },
+      {
+        "endpoint": "/api/payments",
+        "method": "GET",
+        "purpose": "Retrieve payment history",
+        "request_body": {},
+        "response": {
+          "payments": "array"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord"
+        ]
+      },
+      {
+        "endpoint": "/api/payments",
+        "method": "POST",
+        "purpose": "Record single payment",
+        "request_body": {
+          "amount": "number",
+          "clientId": "string",
+          "month": "string",
+          "year": "number"
+        },
+        "response": {
+          "payment": "object",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord",
+          "YetToPay"
+        ]
+      },
+      {
+        "endpoint": "/api/payments/bulk",
+        "method": "POST",
+        "purpose": "Record multiple payments",
+        "request_body": {
+          "payments": "array"
+        },
+        "response": {
+          "count": "number",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "YetToPay",
+          "Paid"
+        ]
+      },
+      {
+        "endpoint": "/api/reminders/email",
+        "method": "POST",
+        "purpose": "Send email reminders to clients",
+        "request_body": {
+          "clientIds": "array",
+          "message": "string"
+        },
+        "response": {
+          "sent": "number",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "YetToPay"
+        ]
+      },
+      {
+        "endpoint": "/api/reminders/sms",
+        "method": "POST",
+        "purpose": "Send SMS reminders to clients",
+        "request_body": {
+          "clientIds": "array",
+          "message": "string"
+        },
+        "response": {
+          "sent": "number",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "YetToPay"
+        ]
+      },
+      {
+        "endpoint": "/api/stock",
+        "method": "GET",
+        "purpose": "Retrieve stock inventory",
+        "request_body": {},
+        "response": {
+          "grandTotal": "number",
+          "items": "array"
+        },
+        "auth": true,
+        "used_by": [
+          "LaininetStock"
+        ]
+      },
+      {
+        "endpoint": "/api/stock",
+        "method": "POST",
+        "purpose": "Add stock item",
+        "request_body": {
+          "date": "string",
+          "item": "string",
+          "price": "number",
+          "quantity": "number"
+        },
+        "response": {
+          "item": "object",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "LaininetStock"
+        ]
+      },
+      {
+        "endpoint": "/api/stock/:id",
+        "method": "PUT",
+        "purpose": "Update stock item",
+        "request_body": {
+          "date": "string",
+          "item": "string",
+          "price": "number",
+          "quantity": "number"
+        },
+        "response": {
+          "item": "object",
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "LaininetStock"
+        ]
+      },
+      {
+        "endpoint": "/api/stock/:id",
+        "method": "DELETE",
+        "purpose": "Delete stock item",
+        "request_body": {},
+        "response": {
+          "success": "boolean"
+        },
+        "auth": true,
+        "used_by": [
+          "LaininetStock"
+        ]
+      },
+      {
+        "endpoint": "/api/export/clients",
+        "method": "GET",
+        "purpose": "Export client data to Excel",
+        "request_body": {},
+        "response": {
+          "fileUrl": "string"
+        },
+        "auth": true,
+        "used_by": [
+          "ClientRecord"
+        ]
+      }
+    ],
+    "database": {
+      "models": [
+        {
+          "model_name": "Client",
+          "fields": {
+            "createdAt": "timestamp",
+            "fullName": "string",
+            "id": "UUID",
+            "lastPaymentDate": "date",
+            "mbps": "integer",
+            "phoneNumber": "string",
+            "updatedAt": "timestamp"
+          },
+          "relationships": [
+            "Client hasMany Payment"
+          ],
+          "indexes": [
+            "fullName",
+            "lastPaymentDate"
+          ]
+        },
+        {
+          "model_name": "Payment",
+          "fields": {
+            "amount": "decimal",
+            "clientId": "UUID",
+            "createdAt": "timestamp",
+            "id": "UUID",
+            "month": "integer",
+            "paymentDate": "date",
+            "status": "enum(paid,unpaid)",
+            "year": "integer"
+          },
+          "relationships": [
+            "Payment belongsTo Client"
+          ],
+          "indexes": [
+            "clientId",
+            "month",
+            "year"
+          ]
+        },
+        {
+          "model_name": "StockItem",
+          "fields": {
+            "createdAt": "timestamp",
+            "date": "date",
+            "id": "UUID",
+            "item": "string",
+            "month": "integer",
+            "price": "decimal",
+            "quantity": "integer",
+            "total": "decimal",
+            "updatedAt": "timestamp",
+            "year": "integer"
+          },
+          "relationships": [],
+          "indexes": [
+            "month",
+            "year"
+          ]
+        }
+      ]
+    },
+    "authentication": {
+      "required": true,
+      "type": "session",
+      "providers": [
+        "password"
+      ],
+      "protected_apis": [
+        "/api/clients",
+        "/api/payments",
+        "/api/stock",
+        "/api/reminders/email",
+        "/api/reminders/sms",
+        "/api/export/clients"
+      ]
+    },
+    "external_apis": [
+      {
+        "name": "Email Service",
+        "purpose": "Send automated payment reminders from johnkamau480236@gmail.com",
+        "required": true
+      },
+      {
+        "name": "SMS Gateway",
+        "purpose": "Send bulk SMS reminders from 0114199337",
+        "required": true
+      },
+      {
+        "name": "WhatsApp API",
+        "purpose": "Share payment lists via WhatsApp",
+        "required": false
+      }
+    ],
+    "file_storage": {
+      "required": false,
+      "types": [],
+      "max_size": ""
+    }
+  },
+  "technical_specs": {
+    "frontend": {
+      "framework": "React",
+      "routing": "react-router-dom",
+      "styling": "Tailwind CSS v4",
+      "state_management": "React Context",
+      "animation": "Framer Motion",
+      "dependencies": [
+        "react@^19.0.0",
+        "react-dom@^19.0.0",
+        "react-router-dom@^7.0.0",
+        "@tailwindcss/postcss@^4.0.0",
+        "tailwindcss@^4.0.0",
+        "@tailwindcss/vite",
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge",
+        "vite@^6.1.0",
+        "postcss@^8.5.1",
+        "xlsx",
+        "html2canvas",
+        "date-fns"
+      ]
+    },
+    "backend": {
+      "framework": "Standard Library",
+      "database": "PostgreSQL",
+      "orm": "GORM",
+      "auth": "Session",
+      "dependencies": [
+        "github.com/lib/pq",
+        "github.com/jinzhu/gorm",
+        "github.com/gorilla/mux",
+        "github.com/gorilla/sessions",
+        "github.com/jordan-wright/email"
+      ]
+    }
+  }
+}
